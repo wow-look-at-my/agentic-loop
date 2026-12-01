@@ -202,6 +202,7 @@ The envelope is checked before the items, so a list with no models at all still 
 ```go
 type ModelList struct {
     Dialect   Dialect
+    IDs       []string             // every model the list names, server order, each once
     Prices    map[string]Rates     // absent = published no pricing
     Limits    map[string]Limits    // absent = published neither limit
     Endpoints map[string][]Dialect // absent = advertised nothing; empty = no path a dialect speaks
