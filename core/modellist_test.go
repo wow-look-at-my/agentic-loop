@@ -172,12 +172,7 @@ func TestFetchModelListFallsBackToAnthropicAndReadsEveryPage(t *testing.T) {
 
 // IDs names every model, also one that published no price, limit or endpoint.
 func TestDecodeModelListNamesEveryModelInServerOrder(t *testing.T) {
-	list := decoded(t, `{"object":"list","data":[
-		{"id":"zeta","object":"model"},
-		{"id":"alpha","object":"model","pricing":{"prompt":"0.000001","completion":"0.000002"}},
-		{"id":" ","object":"model"},
-		{"id":"zeta","object":"model"},
-		{"id":"mid","object":"model","context_length":4096}]}`)
+	list := decoded(t, testDecodeModelListNamesEveryModelInServerOrderJson)
 	assert.Equal(t, []string{"zeta", "alpha", "mid"}, list.IDs)
 	assert.Equal(t, []string{}, decoded(t, `{"object":"list","data":[]}`).IDs)
 }
@@ -312,3 +307,6 @@ func TestPricingIsReadWhateverEnvelopeCarriesIt(t *testing.T) {
 
 //go:embed testdata/test-decode-model-list-reads-advertised-endpoints.json
 var testDecodeModelListReadsAdvertisedEndpointsJson string
+
+//go:embed testdata/test-decode-model-list-names-every-model-in-server-order.json
+var testDecodeModelListNamesEveryModelInServerOrderJson string
