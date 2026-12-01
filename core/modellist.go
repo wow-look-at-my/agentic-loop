@@ -304,7 +304,7 @@ func DecodeModelList(body []byte) (*ModelList, error) {
 	seen := set.New[string]()
 	out := &ModelList{
 		IDs:       []string{},
-		Prices:   make(map[string]Rates, len(doc.Data)),
+		Prices:    make(map[string]Rates, len(doc.Data)),
 		Limits:    make(map[string]Limits, len(doc.Data)),
 		Endpoints: map[string][]Dialect{},
 	}
