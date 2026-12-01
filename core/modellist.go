@@ -10,12 +10,17 @@ import (
 	neturl "net/url"
 	"slices"
 	"strings"
+
+	"github.com/wow-look-at-my/go-containers/set"
 )
 
 // ModelList is what an endpoint's model list says: fetch answers protocol and prices.
 type ModelList struct {
 	// Dialect is the protocol the document identifies, or DialectAuto; never DialectResponses (identical document).
 	Dialect Dialect
+
+	// IDs is every model the list names, in server order, each id once.
+	IDs []string
 
 	// Prices is per-model rates, keyed by id; a model with no pricing block is ABSENT, not.
 	Prices map[string]Rates
@@ -243,6 +248,13 @@ func mergeModelLists(into, page *ModelList) *ModelList {
 	if into.Dialect == DialectAuto {
 		into.Dialect = page.Dialect
 	}
+	seen := set.Of(into.IDs...)
+	for _, id := range page.IDs {
+		if !seen.Contains(id) {
+			seen.Add(id)
+			into.IDs = append(into.IDs, id)
+		}
+	}
 	for k, v := range page.Prices {
 		into.Prices[k] = v
 	}
@@ -289,8 +301,10 @@ func DecodeModelList(body []byte) (*ModelList, error) {
 		return nil, fmt.Errorf("the model list is not JSON: %w", err)
 	}
 
+	seen := set.New[string]()
 	out := &ModelList{
-		Prices:    make(map[string]Rates, len(doc.Data)),
+		IDs:       []string{},
+		Prices:   make(map[string]Rates, len(doc.Data)),
 		Limits:    make(map[string]Limits, len(doc.Data)),
 		Endpoints: map[string][]Dialect{},
 	}
@@ -316,6 +330,10 @@ func DecodeModelList(body []byte) (*ModelList, error) {
 		id := strings.TrimSpace(m.ID)
 		if id == "" {
 			continue
+		}
+		if !seen.Contains(id) {
+			seen.Add(id)
+			out.IDs = append(out.IDs, id)
 		}
 		if m.Endpoints != nil {
 			out.Endpoints[id] = advertisedDialects(m.Endpoints)
