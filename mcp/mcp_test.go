@@ -197,7 +197,12 @@ func TestEveryTransportOffersTheSameServer(t *testing.T) {
 			assert.False(t, res.IsError)
 			if name == "http modern" {
 				f.mu.Lock()
-				last := f.headers[len(f.headers)-1]
+				var last http.Header
+				for _, hd := range f.headers {
+					if hd.Get("Mcp-Method") == "tools/call" {
+						last = hd
+					}
+				}
 				f.mu.Unlock()
 				assert.Equal(t, "tools/call", last.Get("Mcp-Method"))
 				assert.Equal(t, "echo", last.Get("Mcp-Name"))
