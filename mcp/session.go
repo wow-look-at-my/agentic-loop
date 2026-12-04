@@ -434,6 +434,9 @@ func (s *session) readInitialize(ctx context.Context, c conn, m *message) error 
 			r.ProtocolVersion, strings.Join(knownVersions(true), ", "))
 	}
 	s.rev, s.caps = rev, r.Capabilities
+	if h, ok := c.(*httpConn); ok && rev.versionHeader {
+		h.version.Store(&rev.version)
+	}
 	s.readServerInfo(r.ServerInfo)
 	return c.notify(ctx, "notifications/initialized", nil)
 }

@@ -410,7 +410,6 @@ func (s *server) listen(ctx context.Context, sess *session) {
 	}
 	for {
 		info := sess.info("", nil)
-		info.stream = true
 		params := map[string]any{"_meta": sess.meta(sess.rev.version), "notifications": filter}
 		m, err := c.call(ctx, "subscriptions/listen", params, info)
 		if ctx.Err() != nil {

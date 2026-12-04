@@ -76,8 +76,6 @@ type callInfo struct {
 	params map[string]string
 	// modern selects the per-request headers.
 	modern bool
-	// stream keeps the response stream open for notifications until ctx ends.
-	stream bool
 }
 
 // conn is one transport to one server.

@@ -51,7 +51,8 @@ type httpConn struct {
 	in      inbound
 	ids     idSource
 
-	// session is the session id of a server of the handshake era.
+	// session and version are the session id and the revision of a server of the handshake era.
+	version atomic.Pointer[string]
 	session atomic.Pointer[string]
 
 	lost     chan struct{}
@@ -98,6 +99,9 @@ func (c *httpConn) newRequest(ctx context.Context, method string, body []byte) (
 	}
 	if body != nil {
 		req.Header.Set("Content-Type", "application/json")
+	}
+	if v := c.version.Load(); v != nil {
+		req.Header.Set("MCP-Protocol-Version", *v)
 	}
 	if id := c.session.Load(); id != nil {
 		req.Header.Set(sessionHeader, *id)
