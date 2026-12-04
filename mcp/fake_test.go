@@ -10,6 +10,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 )
 
 // fake is a scripted MCP server. One instance answers on any transport.
@@ -278,7 +279,7 @@ func TestMain(m *testing.M) {
 		os.Exit(3)
 	case "hang":
 		// Ignores end of input, so the client must signal it.
-		select {}
+		time.Sleep(time.Hour)
 	default:
 		f := newFake(strings.HasPrefix(mode, "modern"))
 		f.silent = mode == "silent"

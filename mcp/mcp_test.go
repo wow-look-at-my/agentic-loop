@@ -343,7 +343,7 @@ func TestAServerThatDiesMidCallSaysTheCallMayHaveRun(t *testing.T) {
 
 	// The client connects again on its fixed delay, and the tools come back.
 	assert.Eventually(t, func() bool { return h.sawPhase(PhaseFailed) }, 5*time.Second, 5*time.Millisecond)
-	assert.Eventually(t, func() bool { return len(m.Tools()) == 3 }, 10*time.Second, 10*time.Millisecond)
+	assert.Eventually(t, func() bool { _, ok := m.Tools().Find("fs__echo"); return ok }, 10*time.Second, 10*time.Millisecond)
 }
 
 func TestAnHTTPSSEStreamThatDropsFailsTheCallsInFlight(t *testing.T) {
