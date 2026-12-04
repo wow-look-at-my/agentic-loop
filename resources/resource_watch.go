@@ -50,6 +50,8 @@ func (r Resource) Label() string {
 // ResourceContent is block of a resource's content. Exactly of Text and
 // Blob (base64) is set.
 type ResourceContent struct {
+	// URI names the block; a directory-shaped read returns several.
+	URI      string
 	Text     string
 	Blob     string
 	MimeType string
