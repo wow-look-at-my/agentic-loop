@@ -105,8 +105,9 @@ func (c *stdioConn) read(stdout io.Reader, logs *sync.WaitGroup) {
 	default:
 		c.failure = fmt.Errorf("server exited (exit status 0)")
 	}
-	c.pend.fail()
+	// The cause is readable before any waiting call wakes.
 	close(c.exited)
+	c.pend.fail()
 }
 
 func (c *stdioConn) write(b []byte) error {
