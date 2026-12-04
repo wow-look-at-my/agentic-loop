@@ -501,11 +501,11 @@ func TestAModernHTTPServerPushesAListChange(t *testing.T) {
 
 func TestNewRefusesABadConfiguration(t *testing.T) {
 	for want, servers := range map[string][]ServerConfig{
-		"must be letters":              {{Label: "a b", URL: "http://x"}},
-		"two mcp servers":              {{Label: "a", URL: "http://x"}, {Label: "a", URL: "http://y"}},
-		"both a command and a URL":     {{Label: "a", URL: "http://x", Command: []string{"x"}}},
-		"neither a command nor a URL":  {{Label: "a"}},
-		"":                             {{Label: "a", URL: "http://x"}},
+		"must be letters":             {{Label: "a b", URL: "http://x"}},
+		"two mcp servers":             {{Label: "a", URL: "http://x"}, {Label: "a", URL: "http://y"}},
+		"both a command and a URL":    {{Label: "a", URL: "http://x", Command: []string{"x"}}},
+		"neither a command nor a URL": {{Label: "a"}},
+		"":                            {{Label: "a", URL: "http://x"}},
 	} {
 		_, err := New(Config{Servers: servers})
 		if want == "" {

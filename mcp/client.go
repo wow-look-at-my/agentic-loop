@@ -360,7 +360,8 @@ func (s *server) reload(ctx context.Context, sess *session, kind ListKind) {
 		tools, excluded, warnings, err := s.loadTools(ctx, sess)
 		if err != nil {
 			s.set(func(st *ServerState) {
-				st.Warnings = append(st.Warnings, "the tool list changed and could not be read again: "+err.Error()) })
+				st.Warnings = append(st.Warnings, "the tool list changed and could not be read again: "+err.Error())
+			})
 			return
 		}
 		s.mu.Lock()
@@ -374,7 +375,8 @@ func (s *server) reload(ctx context.Context, sess *session, kind ListKind) {
 		prompts, err := loadPrompts(ctx, sess)
 		if err != nil {
 			s.set(func(st *ServerState) {
-				st.Warnings = append(st.Warnings, "the prompt list changed and could not be read again: "+err.Error()) })
+				st.Warnings = append(st.Warnings, "the prompt list changed and could not be read again: "+err.Error())
+			})
 			return
 		}
 		s.mu.Lock()
