@@ -723,6 +723,12 @@ Nothing in it knows what MCP is. A host supplies multiple seams:
 
 `UnifiedDiff`/`CountLineChanges`/`HumanSize` are exported for hosts rendering their own changes with the same words.
 
+### MCP servers (optional, package `mcp`)
+
+`mcp.New(mcp.Config{Servers: ...})` is a client of servers of the Model Context Protocol. `Connect` starts each server in the background, and `Tools()` returns the tools of the ready ones as plain `Tool` values, named `label__tool`. `Sources()` gives one `ResourceSource` for each server, and `Prompts`/`GetPrompt` are the prompts. It speaks every published revision, over stdio, Streamable HTTP and HTTP+SSE. Depth: `docs/mcp.md`.
+
+`ToolResult.Structured` carries a result's `structuredContent` to the host. Like `Parts`, it is never sent to the model.
+
 ### Filesystem tools (optional, package `vfs`)
 
 The library owns what a file tool IS: the names, the model-facing descriptions, the argument schemas, the caps and every word of the rendering. A host owns what is behind a mount, and nothing about its storage reaches here. Mount nothing and you get non-nil tools that return the unavailable message, rather than nil tools.

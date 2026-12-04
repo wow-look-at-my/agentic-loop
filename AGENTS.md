@@ -92,6 +92,7 @@ Provider owns HOW a call gets made and everything transient in the try. Loop own
 
 - `docs/format.md` — the document vocabulary, the param tree, provider namespaces, and what makes it lossless.
 - `docs/streaming.md` — the progressive document, `OnPart`, and why there is no event vocabulary.
+- `docs/mcp.md` — the MCP client: what the host owns, how a revision and a transport are detected, what a tool call returns. The host also owns what is not built.
 - `docs/module-layout.md` — why this is one module, and what the seven-module split cost before it was collapsed.
 - `docs/goal.md` — goal mode: the seams, what the evaluator must never read, the outcomes, and why a blocked stop re-arms in place.
 - `docs/search.md` — the conversation index: the Source seam, why the vectors are scanned in Go, what that costs measured, and how lag is reported.
