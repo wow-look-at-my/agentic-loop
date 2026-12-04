@@ -217,7 +217,11 @@ func (s *server) set(change func(st *ServerState)) {
 
 func (s *server) phase(p Phase, err error) {
 	s.set(func(st *ServerState) {
-		st.Phase, st.Err, st.Since = p, err, time.Now()
+		st.Phase, st.Since = p, time.Now()
+		// A new connect keeps the last failure, so a server that retries still says why.
+		if p != PhaseConnecting {
+			st.Err = err
+		}
 		if p == PhaseFailed {
 			st.Attempts++
 		}

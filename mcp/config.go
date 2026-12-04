@@ -158,7 +158,7 @@ type ServerState struct {
 	Version string
 	// ServerName and ServerVersion are what the server reports. They are display text only.
 	ServerName, ServerVersion string
-	// Err is why the last connect or connection failed.
+	// Err is why the last connect or connection failed. It stays while the client connects again.
 	Err error
 	// Attempts counts the connects since the server was last ready.
 	Attempts int
