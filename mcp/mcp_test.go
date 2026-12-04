@@ -34,7 +34,8 @@ func (h *host) config(servers ...ServerConfig) Config {
 			return []Root{{URI: "file:///work", Name: "work"}}, nil
 		},
 		Elicit: func(_ context.Context, req ElicitRequest) (ElicitResult, error) {
-			return ElicitResult{Action: "accept", Content: json.RawMessage(`{"name":"` + req.Server + "/" + req.Mode + `"}`)}, nil
+			content, _ := json.Marshal(map[string]string{"name": req.Server + "/" + req.Mode})
+			return ElicitResult{Action: "accept", Content: content}, nil
 		},
 		Sample: func(context.Context, SamplingRequest) (json.RawMessage, error) {
 			return json.RawMessage(`{"role":"assistant"}`), nil
