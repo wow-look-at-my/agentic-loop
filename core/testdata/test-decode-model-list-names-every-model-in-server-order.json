@@ -1,0 +1,6 @@
+{"object":"list","data":[
+		{"id":"zeta","object":"model"},
+		{"id":"alpha","object":"model","pricing":{"prompt":"0.000001","completion":"0.000002"}},
+		{"id":" ","object":"model"},
+		{"id":"zeta","object":"model"},
+		{"id":"mid","object":"model","context_length":4096}]}

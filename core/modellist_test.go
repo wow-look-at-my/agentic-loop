@@ -167,6 +167,14 @@ func TestFetchModelListFallsBackToAnthropicAndReadsEveryPage(t *testing.T) {
 	assert.Equal(t, 10, list.Limits["claude-a"].MaxOutput)
 	assert.Equal(t, 20, list.Limits["claude-b"].MaxOutput, "the second page is read")
 	assert.Equal(t, []string{"limit=1000", "limit=1000&after_id=claude-a"}, queries)
+	assert.Equal(t, []string{"claude-a", "claude-b"}, list.IDs, "every page adds its ids, in order")
+}
+
+// IDs names every model, also one that published no price, limit or endpoint.
+func TestDecodeModelListNamesEveryModelInServerOrder(t *testing.T) {
+	list := decoded(t, testDecodeModelListNamesEveryModelInServerOrderJson)
+	assert.Equal(t, []string{"zeta", "alpha", "mid"}, list.IDs)
+	assert.Equal(t, []string{}, decoded(t, `{"object":"list","data":[]}`).IDs)
 }
 
 // A list that never stops paging is an error, never a silent cut.
@@ -299,3 +307,6 @@ func TestPricingIsReadWhateverEnvelopeCarriesIt(t *testing.T) {
 
 //go:embed testdata/test-decode-model-list-reads-advertised-endpoints.json
 var testDecodeModelListReadsAdvertisedEndpointsJson string
+
+//go:embed testdata/test-decode-model-list-names-every-model-in-server-order.json
+var testDecodeModelListNamesEveryModelInServerOrderJson string
