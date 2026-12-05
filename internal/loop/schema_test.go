@@ -20,7 +20,7 @@ type schemaFixture struct {
 
 // The advertised schema IS the struct: field order, names, types, prose and
 // required-ness all come from declaration.
-func TestInferSchemaMirrorsTheStruct(t *testing.T) {
+func TestGenerateSchemaMirrorsTheStruct(t *testing.T) {
 	got := string(EnumSchema[schemaFixture](map[string][]string{"what": {"a", "b"}}))
 	want := `{"type":"object","properties":{` +
 		`"what":{"type":"string","description":"Which read.","enum":["a","b"]},` +
@@ -35,13 +35,13 @@ func TestInferSchemaMirrorsTheStruct(t *testing.T) {
 }
 
 // A map from a string to a scalar is an object whose every value has that type.
-func TestInferSchemaOfAStringMap(t *testing.T) {
+func TestGenerateSchemaOfAStringMap(t *testing.T) {
 	type withEnv struct {
 		Command string            `json:"command"`
 		Env     map[string]string `json:"env,omitempty" jsonschema:"Variables."`
 		Limits  map[string]int    `json:"limits,omitempty"`
 	}
-	got := string(InferSchema[withEnv]())
+	got := string(GenerateSchema[withEnv]())
 	want := `{"type":"object","properties":{` +
 		`"command":{"type":"string"},` +
 		`"env":{"type":"object","description":"Variables.","additionalProperties":{"type":"string"}},` +
@@ -53,18 +53,18 @@ func TestInferSchemaOfAStringMap(t *testing.T) {
 
 // A struct with nothing required still advertises an empty list rather than
 // omitting the key, so a consumer never has to tell "none" from "unstated".
-func TestInferSchemaWithNothingRequired(t *testing.T) {
+func TestGenerateSchemaWithNothingRequired(t *testing.T) {
 	type optional struct {
 		X string `json:"x,omitempty"`
 	}
-	assert.Contains(t, string(InferSchema[optional]()), `"required":[]`)
+	assert.Contains(t, string(GenerateSchema[optional]()), `"required":[]`)
 }
 
 // Every of these is a wiring mistake in the package that declares the tool. It
 // fails at construction rather than on the call that reaches it. This is a
 // tool advertised with a contract its handler does not honour is worse than a
 // build that stops.
-func TestInferSchemaPanicsOnAMisdeclaredArgument(t *testing.T) {
+func TestGenerateSchemaPanicsOnAMisdeclaredArgument(t *testing.T) {
 	type noTag struct{ Path string }
 	type emptyName struct {
 		Path string `json:","`
@@ -82,19 +82,19 @@ func TestInferSchemaPanicsOnAMisdeclaredArgument(t *testing.T) {
 		Items []noTag `json:"items"`
 	}
 	assert.PanicsWithValue(t, "agentic: noTag.Path has no json tag; every argument field must name itself",
-		func() { InferSchema[noTag]() })
+		func() { GenerateSchema[noTag]() })
 	assert.PanicsWithValue(t, "agentic: emptyName.Path has an empty json name",
-		func() { InferSchema[emptyName]() })
+		func() { GenerateSchema[emptyName]() })
 	assert.PanicsWithValue(t, "agentic: unsupported.When is struct { At string }, which has no tool-argument schema",
-		func() { InferSchema[unsupported]() })
+		func() { GenerateSchema[unsupported]() })
 	assert.PanicsWithValue(t, "agentic: mapOfLists.Env is map[string][]string; a tool argument map must go from a string to a scalar",
-		func() { InferSchema[mapOfLists]() })
+		func() { GenerateSchema[mapOfLists]() })
 	assert.PanicsWithValue(t, "agentic: mapByNumber.Env is map[int]string; a tool argument map must go from a string to a scalar",
-		func() { InferSchema[mapByNumber]() })
+		func() { GenerateSchema[mapByNumber]() })
 	assert.PanicsWithValue(t, "agentic: listOfStructs.Items is []loop.noTag; a tool argument list must hold scalars",
-		func() { InferSchema[listOfStructs]() })
+		func() { GenerateSchema[listOfStructs]() })
 	assert.PanicsWithValue(t, `agentic: cannot constrain unknown property "nope" on loop.schemaFixture`,
 		func() { EnumSchema[schemaFixture](map[string][]string{"nope": {"x"}}) })
 	assert.PanicsWithValue(t, "agentic: a tool's arguments must be a struct, got string",
-		func() { InferSchema[string]() })
+		func() { GenerateSchema[string]() })
 }

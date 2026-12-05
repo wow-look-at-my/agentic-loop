@@ -30,9 +30,9 @@ const (
 	noModelWriteTokensMsg = `No GitHub credential permits model-initiated writes. Ask the user to enable "model can write" on a GitHub token in Settings -> github.`
 )
 
-var repoFileWriteSchema = agentic.InferSchema[repoFileWriteArgs]()
+var repoFileWriteSchema = agentic.GenerateSchema[repoFileWriteArgs]()
 
-var repoPRCreateSchema = agentic.InferSchema[repoPRCreateArgs]()
+var repoPRCreateSchema = agentic.GenerateSchema[repoPRCreateArgs]()
 
 // GitHubAuthError: credential-specific write failure (//); retried next token.
 type GitHubAuthError struct {
