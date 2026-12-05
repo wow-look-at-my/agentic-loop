@@ -34,6 +34,23 @@ func TestInferSchemaMirrorsTheStruct(t *testing.T) {
 	assert.True(t, json.Valid([]byte(got)))
 }
 
+// A map from a string to a scalar is an object whose every value has that type.
+func TestInferSchemaOfAStringMap(t *testing.T) {
+	type withEnv struct {
+		Command string            `json:"command"`
+		Env     map[string]string `json:"env,omitempty" jsonschema:"Variables."`
+		Limits  map[string]int    `json:"limits,omitempty"`
+	}
+	got := string(InferSchema[withEnv]())
+	want := `{"type":"object","properties":{` +
+		`"command":{"type":"string"},` +
+		`"env":{"type":"object","description":"Variables.","additionalProperties":{"type":"string"}},` +
+		`"limits":{"type":"object","additionalProperties":{"type":"integer"}}` +
+		`},"required":["command"],"additionalProperties":false}`
+	assert.Equal(t, want, got)
+	assert.True(t, json.Valid([]byte(got)))
+}
+
 // A struct with nothing required still advertises an empty list rather than
 // omitting the key, so a consumer never has to tell "none" from "unstated".
 func TestInferSchemaWithNothingRequired(t *testing.T) {
@@ -53,7 +70,13 @@ func TestInferSchemaPanicsOnAMisdeclaredArgument(t *testing.T) {
 		Path string `json:","`
 	}
 	type unsupported struct {
-		When map[string]string `json:"when"`
+		When struct{ At string } `json:"when"`
+	}
+	type mapOfLists struct {
+		Env map[string][]string `json:"env"`
+	}
+	type mapByNumber struct {
+		Env map[int]string `json:"env"`
 	}
 	type listOfStructs struct {
 		Items []noTag `json:"items"`
@@ -62,8 +85,12 @@ func TestInferSchemaPanicsOnAMisdeclaredArgument(t *testing.T) {
 		func() { InferSchema[noTag]() })
 	assert.PanicsWithValue(t, "agentic: emptyName.Path has an empty json name",
 		func() { InferSchema[emptyName]() })
-	assert.PanicsWithValue(t, "agentic: unsupported.When is map[string]string, which has no tool-argument schema",
+	assert.PanicsWithValue(t, "agentic: unsupported.When is struct { At string }, which has no tool-argument schema",
 		func() { InferSchema[unsupported]() })
+	assert.PanicsWithValue(t, "agentic: mapOfLists.Env is map[string][]string; a tool argument map must go from a string to a scalar",
+		func() { InferSchema[mapOfLists]() })
+	assert.PanicsWithValue(t, "agentic: mapByNumber.Env is map[int]string; a tool argument map must go from a string to a scalar",
+		func() { InferSchema[mapByNumber]() })
 	assert.PanicsWithValue(t, "agentic: listOfStructs.Items is []loop.noTag; a tool argument list must hold scalars",
 		func() { InferSchema[listOfStructs]() })
 	assert.PanicsWithValue(t, `agentic: cannot constrain unknown property "nope" on loop.schemaFixture`,

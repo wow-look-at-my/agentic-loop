@@ -64,7 +64,7 @@ type prop struct {
 	jsonType    string
 	description string
 	optional    bool
-	// items is the element type for an array, empty otherwise.
+	// items is the element type of an array or the value type of an object, empty otherwise.
 	items string
 }
 
@@ -80,7 +80,12 @@ func (p prop) write(b *strings.Builder, enum []string) {
 		b.Write(mustJSON(enum))
 	}
 	if p.items != "" {
-		b.WriteString(`,"items":{"type":`)
+		// A list names its element type, and a map names its value type.
+		key := `,"items":{"type":`
+		if p.jsonType == "object" {
+			key = `,"additionalProperties":{"type":`
+		}
+		b.WriteString(key)
 		b.Write(mustJSON(p.items))
 		b.WriteByte('}')
 	}
@@ -136,6 +141,14 @@ func schemaType(owner reflect.Type, f reflect.StructField) (jsonType, items stri
 			panic(fmt.Sprintf("agentic: %s.%s is []%s; a tool argument list must hold scalars", owner.Name(), f.Name, t.Elem()))
 		}
 		return "array", elem
+	}
+	if t.Kind() == reflect.Map {
+		// A map is a set of named values, such as environment variables.
+		elem := scalarType(t.Elem())
+		if t.Key().Kind() != reflect.String || elem == "" {
+			panic(fmt.Sprintf("agentic: %s.%s is %s; a tool argument map must go from a string to a scalar", owner.Name(), f.Name, f.Type))
+		}
+		return "object", elem
 	}
 	if s := scalarType(t); s != "" {
 		return s, ""
