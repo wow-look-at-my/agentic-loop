@@ -12,12 +12,12 @@ import (
 	"github.com/wow-look-at-my/go-containers/set"
 )
 
-// A tool's JSON Schema is INFERRED from the Go struct its handler decodes.
+// A tool's JSON Schema is GENERATED from the Go struct its handler decodes.
 
-// InferSchema builds the schema for a tool's argument struct.
-func InferSchema[In any]() json.RawMessage { return EnumSchema[In](nil) }
+// GenerateSchema builds the schema for a tool's argument struct.
+func GenerateSchema[In any]() json.RawMessage { return EnumSchema[In](nil) }
 
-// EnumSchema is InferSchema for a struct with closed-set string fields; unknown property names panic.
+// EnumSchema is GenerateSchema for a struct with closed-set string fields; unknown property names panic.
 func EnumSchema[In any](enums map[string][]string) json.RawMessage {
 	typ := reflect.TypeFor[In]()
 	if typ.Kind() != reflect.Struct {

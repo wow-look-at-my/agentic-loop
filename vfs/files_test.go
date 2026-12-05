@@ -465,11 +465,11 @@ func TestFileToolSchemasMatchWhatTheHandlersDecode(t *testing.T) {
 	}
 }
 
-func TestFileToolSchemasAreInferred(t *testing.T) {
+func TestFileToolSchemasAreGenerated(t *testing.T) {
 	ft, _ := fileRig()
 	tool, ok := ft.Tools().Find(GrepToolName)
 	require.True(t, ok)
-	assert.JSONEq(t, string(agentic.InferSchema[grepArgs]()), string(tool.Decl().InputSchema))
+	assert.JSONEq(t, string(agentic.GenerateSchema[grepArgs]()), string(tool.Decl().InputSchema))
 }
 
 // --- New tests for path-prefix routing ---

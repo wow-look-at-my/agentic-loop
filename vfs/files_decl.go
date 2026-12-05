@@ -27,13 +27,13 @@ const (
 	deleteFileDescription = "Deletes an existing file."
 )
 
-// The schemas, each inferred from the struct its handler decodes (schema.go),
+// The schemas, each generated from the struct its handler decodes (schema.go),
 // so an argument cannot exist in and not the other.
 var (
-	pathOnlySchema = agentic.InferSchema[pathArgs]()
-	readSchema     = agentic.InferSchema[readArgs]()
-	findSchema     = agentic.InferSchema[findArgs]()
-	grepSchema     = agentic.InferSchema[grepArgs]()
-	writeSchema    = agentic.InferSchema[writeArgs]()
-	editSchema     = agentic.InferSchema[editArgs]()
+	pathOnlySchema = agentic.GenerateSchema[pathArgs]()
+	readSchema     = agentic.GenerateSchema[readArgs]()
+	findSchema     = agentic.GenerateSchema[findArgs]()
+	grepSchema     = agentic.GenerateSchema[grepArgs]()
+	writeSchema    = agentic.GenerateSchema[writeArgs]()
+	editSchema     = agentic.GenerateSchema[editArgs]()
 )

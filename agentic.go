@@ -182,8 +182,11 @@ var WithToolCallID = loop.WithToolCallID
 // EnumSchema is forwarded from internal/loop. A generic function cannot
 func EnumSchema[In any](enums map[string][]string) json.RawMessage { return loop.EnumSchema[In](enums) }
 
-// InferSchema is forwarded from internal/loop. A generic function cannot
-func InferSchema[In any]() json.RawMessage { return loop.InferSchema[In]() }
+// GenerateSchema is forwarded from internal/loop. A generic function cannot
+func GenerateSchema[In any]() json.RawMessage { return loop.GenerateSchema[In]() }
+
+// InferSchema is the name of GenerateSchema.
+func InferSchema[In any]() json.RawMessage { return loop.GenerateSchema[In]() }
 
 // OnArg is forwarded from internal/loop. A generic function cannot be a var alias.
 func OnArg[T any](key string, fn func(ctx context.Context, v T) *ToolResult) ArgHook {
